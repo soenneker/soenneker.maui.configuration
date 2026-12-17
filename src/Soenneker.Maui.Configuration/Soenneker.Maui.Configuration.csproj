@@ -50,6 +50,6 @@
         <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
         <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
         <PackageReference Include="Soenneker.Extensions.String" Version="11.0.857" />
-        <PackageReference Include="Soenneker.Extensions.Task" Version="11.0.149" />
+        <PackageReference Include="Soenneker.Extensions.Task" Version="11.0.150" />
     </ItemGroup>
 </Project>
