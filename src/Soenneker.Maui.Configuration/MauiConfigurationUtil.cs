@@ -2,7 +2,6 @@
 using System.Diagnostics;
 using System.IO;
 using Microsoft.Maui.Storage;
-using Soenneker.Extensions.String;
 using Soenneker.Extensions.Task;
 
 namespace Soenneker.Maui.Configuration;
@@ -21,41 +20,27 @@ public static class MauiConfigurationUtil
     {
         var configBuilder = new ConfigurationBuilder();
 
-        // Load base and environment-specific settings
-        AddJsonFile(configBuilder, "appsettings.json");
+        using Stream? settings = OpenSettings("appsettings.json");
+        using Stream? environment = OpenSettings(isDebug ? "appsettings.debug.json" : "appsettings.release.json");
 
-        if (isDebug)
-            AddJsonFile(configBuilder, "appsettings.debug.json");
-        else
-            AddJsonFile(configBuilder, "appsettings.release.json");
-
+        if (settings != null)
+            configBuilder.AddJsonStream(settings);
+        if (environment != null)
+            configBuilder.AddJsonStream(environment);
 
         return configBuilder.Build();
     }
 
-    /// <summary>
-    /// Attempts to add a JSON configuration file from the app package.
-    /// </summary>
-    /// <param name="builder">The configuration builder.</param>
-    /// <param name="fileName">The JSON file name.</param>
-    private static void AddJsonFile(ConfigurationBuilder builder, string fileName)
+    private static Stream? OpenSettings(string fileName)
     {
         try
         {
-            using Stream? stream = FileSystem.OpenAppPackageFileAsync(fileName).AwaitSyncSafe();
-
-            if (stream != null)
-            {
-                using var reader = new StreamReader(stream);
-                string json = reader.ReadToEnd();
-                byte[] jsonBytes = json.ToBytes();
-
-                builder.AddJsonStream(new MemoryStream(jsonBytes));
-            }
+            return FileSystem.OpenAppPackageFileAsync(fileName).AwaitSyncSafe();
         }
         catch (FileNotFoundException)
         {
             Debug.WriteLine($"{fileName} not found. Skipping...");
+            return null;
         }
     }
 }
